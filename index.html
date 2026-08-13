@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GasTrack - IT Operations Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts (Cairo & Inter) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Header Navigation Bar -->
+  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-3.5 flex flex-wrap justify-between items-center sticky top-0 z-30 shadow-sm">
+    <div class="flex items-center space-x-3 space-x-reverse">
+      <div class="bg-blue-600 p-2.5 rounded-xl text-white shadow-lg shadow-blue-500/30">
+        <i class="fa-solid fa-microchip fa-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-wide text-slate-900 dark:text-white flex items-center gap-2">
+          GasTrack <span class="text-xs bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-medium">IT Team Portal</span>
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          <span data-i18n="manager_label">المدير المسؤول:</span> 
+          <span class="text-blue-600 dark:text-blue-400 font-bold">ISLAM</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Controls: Language & Theme Switches -->
+    <div class="flex items-center gap-3">
+      <!-- Dark / Light Mode Button -->
+      <button onclick="toggleTheme()" class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 p-2.5 rounded-lg transition text-sm flex items-center gap-2">
+        <i id="theme-icon" class="fa-solid fa-moon"></i>
+        <span id="theme-text" class="hidden sm:inline">Dark</span>
+      </button>
+
+      <!-- Language Toggle Button -->
+      <button onclick="toggleLanguage()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-lg flex items-center gap-2 transition shadow-md">
+        <i class="fa-solid fa-globe"></i>
+        <span id="lang-btn-text">English</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-white dark:bg-slate-800/50 border-l border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between">
+      <div class="space-y-6">
+        <div>
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 px-2" data-i18n="nav_title">القوائم الرئيسية</p>
+          <nav class="space-y-1.5">
+            <button onclick="switchTab('team')" id="nav-team" class="w-full text-right px-3.5 py-2.5 rounded-lg flex items-center gap-3 text-sm font-semibold bg-blue-600 text-white transition">
+              <i class="fa-solid fa-users w-5 text-center"></i> <span data-i18n="nav_team">فريق العمل والنشاط</span>
+            </button>
+            <button onclick="switchTab('periods')" id="nav-periods" class="w-full text-right px-3.5 py-2.5 rounded-lg flex items-center gap-3 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <i class="fa-solid fa-calendar-check w-5 text-center"></i> <span data-i18n="nav_periods">متابعة التسليم الدورية</span>
+            </button>
+            <button onclick="switchTab('achievements')" id="nav-achievements" class="w-full text-right px-3.5 py-2.5 rounded-lg flex items-center gap-3 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <i class="fa-solid fa-trophy w-5 text-center"></i> <span data-i18n="nav_achievements">إنجازات وتقييم الموظفين</span>
+            </button>
+          </nav>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 px-2" data-i18n="categories_title">تخصصات المهام</p>
+          <div class="space-y-2 px-2 text-xs font-medium">
+            <div class="flex items-center gap-2 text-purple-600 dark:text-purple-400"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> AI</div>
+            <div class="flex items-center gap-2 text-blue-600 dark:text-blue-400"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> COMMUNICATION</div>
+            <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> HR</div>
+            <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> TRAINING</div>
+            <div class="flex items-center gap-2 text-red-600 dark:text-red-400"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> CYBER SECURITY</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+        <div class="flex justify-between"><span data-i18n="manager_label">المدير:</span> <span class="text-slate-800 dark:text-slate-200 font-bold">ISLAM</span></div>
+        <div class="flex justify-between"><span data-i18n="team_count">أعضاء الفريق:</span> <span class="text-slate-800 dark:text-slate-200 font-bold">8 IT Engineers</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 p-6 overflow-y-auto">
+
+      <!-- View 1: Team & Availability Dashboard -->
+      <section id="view-team" class="space-y-6">
+        <div class="flex justify-between items-center">
+          <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2" data-i18n="team_status_title">
+            <i class="fa-solid fa-user-clock text-blue-500"></i> حالة تواجد الفريق والمهام الحالية
+          </h2>
+        </div>
+
+        <!-- Team Members Grid -->
+        <div id="team-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </section>
+
+      <!-- View 2: Periodic Task Delivery Monitoring (Daily, Weekly, Monthly, Yearly) -->
+      <section id="view-periods" class="hidden space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2" data-i18n="periodic_title">
+            <i class="fa-solid fa-chart-line text-emerald-500"></i> متابعة وتسليم المهام (يومي - أسبوعي - شهري - سنوي)
+          </h2>
+
+          <!-- Time Period Selector -->
+          <div class="bg-white dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 flex gap-1">
+            <button onclick="filterPeriod('daily')" id="btn-daily" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition" data-i18n="period_daily">يومي</button>
+            <button onclick="filterPeriod('weekly')" id="btn-weekly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition" data-i18n="period_weekly">أسبوعي</button>
+            <button onclick="filterPeriod('monthly')" id="btn-monthly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition" data-i18n="period_monthly">شهري</button>
+            <button onclick="filterPeriod('yearly')" id="btn-yearly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition" data-i18n="period_yearly">سنوي</button>
+          </div>
+        </div>
+
+        <!-- Periodic Delivery Table -->
+        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs border-b border-slate-200 dark:border-slate-700">
+                <th class="p-3.5" data-i18n="th_employee">الموظف</th>
+                <th class="p-3.5" data-i18n="th_task">المهمة المطلوبة</th>
+                <th class="p-3.5" data-i18n="th_category">التخصص</th>
+                <th class="p-3.5" data-i18n="th_status">حالة التسليم</th>
+                <th class="p-3.5" data-i18n="th_date">تاريخ التسليم المتوقع</th>
+              </tr>
+            </thead>
+            <tbody id="period-table-body" class="text-xs divide-y divide-slate-200 dark:divide-slate-700">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 3: Employee Achievements & Stats -->
+      <section id="view-achievements" class="hidden space-y-6">
+        <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2" data-i18n="achievements_title">
+          <i class="fa-solid fa-trophy text-amber-500"></i> سجل الإنجازات وتقييم أداء العاملين
+        </h2>
+
+        <div id="achievements-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // System Languages Translations
+    const translations = {
+      ar: {
+        manager_label: "المدير المسؤول:",
+        nav_title: "القوائم الرئيسية",
+        nav_team: "فريق العمل والنشاط",
+        nav_periods: "متابعة التسليم الدورية",
+        nav_achievements: "إنجازات وتقييم الموظفين",
+        categories_title: "تخصصات المهام",
+        team_count: "أعضاء الفريق:",
+        team_status_title: "حالة تواجد الفريق والمهام الحالية",
+        periodic_title: "متابعة وتسليم المهام (يومي - أسبوعي - شهري - سنوي)",
+        achievements_title: "سجل الإنجازات وتقييم أداء العاملين",
+        period_daily: "يومي",
+        period_weekly: "أسبوعي",
+        period_monthly: "شهري",
+        period_yearly: "سنوي",
+        th_employee: "الموظف",
+        th_task: "المهمة المطلوبة",
+        th_category: "التخصص",
+        th_status: "حالة التسليم",
+        th_date: "تاريخ التسليم المتوقع",
+        status_completed: "تم التسليم بنجاح",
+        status_pending: "قيد الإنجاز",
+        status_delayed: "متأخر",
+        available_hours: "أوقات التواجد:",
+        active_status: "حالة العمل:",
+        completed_tasks: "المهام المكتملة:",
+        pending_tasks: "المهام القائمة:",
+        efficiency: "معدل الكفاءة الإجمالي:",
+        online: "نشط الآن (Online)",
+        in_task: "في مهمة عمل (In Task)",
+        offline: "غير نشط (Offline)"
+      },
+      en: {
+        manager_label: "Operating Manager:",
+        nav_title: "NAVIGATION",
+        nav_team: "Team & Availability",
+        nav_periods: "Periodic Delivery Tracker",
+        nav_achievements: "Employee Achievements",
+        categories_title: "TASK CATEGORIES",
+        team_count: "Team Members:",
+        team_status_title: "Team Status & Work Activity",
+        periodic_title: "Task Delivery Monitoring (Daily, Weekly, Monthly, Yearly)",
+        achievements_title: "Employee Achievements & Performance Score",
+        period_daily: "Daily",
+        period_weekly: "Weekly",
+        period_monthly: "Monthly",
+        period_yearly: "Yearly",
+        th_employee: "Employee",
+        th_task: "Task Required",
+        th_category: "Category",
+        th_status: "Delivery Status",
+        th_date: "Expected Date",
+        status_completed: "Delivered",
+        status_pending: "In Progress",
+        status_delayed: "Delayed",
+        available_hours: "Available Hours:",
+        active_status: "Current Status:",
+        completed_tasks: "Completed Tasks:",
+        pending_tasks: "Pending Tasks:",
+        efficiency: "Overall Efficiency Rate:",
+        online: "Online",
+        in_task: "In Task",
+        offline: "Offline"
+      }
+    };
+
+    let currentLang = 'ar';
+    let currentTheme = 'dark';
+    let activePeriod = 'daily';
+
+    // Static In-Memory Team & Tasks Data (UI Only)
+    const teamData = [
+      { name: "MARWA", status: "online", available: "08:00 AM - 04:00 PM", category: "CYBER SECURITY", task: "Firewall Policy Audit", completed: 18, pending: 2, efficiency: "90%" },
+      { name: "MAGHRBY", status: "in_task", available: "09:00 AM - 05:00 PM", category: "AI", task: "Anomaly Detection Tuning", completed: 15, pending: 3, efficiency: "83%" },
+      { name: "SHERIEF", status: "online", available: "09:00 AM - 05:00 PM", category: "COMMUNICATION", task: "Network Protocol Update", completed: 22, pending: 1, efficiency: "95%" },
+      { name: "MAHROUS", status: "offline", available: "10:00 AM - 06:00 PM", category: "CYBER SECURITY", task: "Penetration Testing", completed: 12, pending: 4, efficiency: "75%" },
+      { name: "MOHAMED", status: "in_task", available: "08:30 AM - 04:30 PM", category: "TRAINING", task: "Staff Security Workshop", completed: 20, pending: 2, efficiency: "91%" },
+      { name: "SOHILA", status: "online", available: "09:00 AM - 05:00 PM", category: "AI", task: "LLM Pipeline Integration", completed: 25, pending: 0, efficiency: "100%" },
+      { name: "ZIAD", status: "in_task", available: "11:00 AM - 07:00 PM", category: "HR", task: "IT Recruitment Portal Update", completed: 14, pending: 3, efficiency: "82%" },
+      { name: "MAMDOUH", status: "offline", available: "08:00 AM - 04:00 PM", category: "COMMUNICATION", task: "VOIP Server Maintenance", completed: 16, pending: 2, efficiency: "88%" }
+    ];
+
+    const periodicTasks = {
+      daily: [
+        { employee: "MARWA", task: "Daily Log Security Review", category: "CYBER SECURITY", status: "status_completed", date: "Today, 04:00 PM" },
+        { employee: "MAGHRBY", task: "AI Model Daily Benchmark", category: "AI", status: "status_pending", date: "Today, 05:00 PM" },
+        { employee: "SOHILA", task: "Daily System Health Check", category: "AI", status: "status_completed", date: "Today, 02:00 PM" }
+      ],
+      weekly: [
+        { employee: "SHERIEF", task: "Weekly VOIP & Comm Backup", category: "COMMUNICATION", status: "status_completed", date: "End of Week" },
+        { employee: "MOHAMED", task: "Weekly Staff Cyber Training Session", category: "TRAINING", status: "status_pending", date: "Thursday" }
+      ],
+      monthly: [
+        { employee: "MAHROUS", task: "Monthly Network Vulnerability Scan", category: "CYBER SECURITY", status: "status_pending", date: "28th of Month" },
+        { employee: "ZIAD", task: "Monthly HR Access Rights Audit", category: "HR", status: "status_completed", date: "15th of Month" }
+      ],
+      yearly: [
+        { employee: "MAMDOUH", task: "Annual Infrastructure Compliance Report", category: "COMMUNICATION", status: "status_completed", date: "Dec 31" },
+        { employee: "MARWA", task: "Annual Cyber Security ISO Certification", category: "CYBER SECURITY", status: "status_pending", date: "Nov 15" }
+      ]
+    };
+
+    const badgeColors = {
+      "AI": "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+      "COMMUNICATION": "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+      "HR": "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+      "TRAINING": "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+      "CYBER SECURITY": "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20"
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn-text').innerText = currentLang === 'ar' ? 'English' : 'عربي';
+      
+      // Update all data-i18n text
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) {
+          el.innerText = translations[currentLang][key];
+        }
+      });
+
+      render();
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      if (currentTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-moon';
+        document.getElementById('theme-text').innerText = 'Dark';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+        document.getElementById('theme-text').innerText = 'Light';
+      }
+    }
+
+    function switchTab(tab) {
+      ['team', 'periods', 'achievements'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const navBtn = document.getElementById('nav-' + t);
+        navBtn.classList.remove('bg-blue-600', 'text-white');
+        navBtn.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      const activeNav = document.getElementById('nav-' + tab);
+      activeNav.classList.add('bg-blue-600', 'text-white');
+      activeNav.classList.remove('text-slate-600', 'dark:text-slate-300');
+    }
+
+    function filterPeriod(period) {
+      activePeriod = period;
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+      const activeBtn = document.getElementById('btn-' + period);
+      activeBtn.classList.add('bg-blue-600', 'text-white');
+      activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+      renderPeriodicTable();
+    }
+
+    function renderTeamCards() {
+      const container = document.getElementById('team-cards-container');
+      const t = translations[currentLang];
+      
+      container.innerHTML = teamData.map(m => {
+        let statusBadge = '';
+        if (m.status === 'online') {
+          statusBadge = `<span class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-circle text-[8px] mr-1"></i> ${t.online}</span>`;
+        } else if (m.status === 'in_task') {
+          statusBadge = `<span class="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full text-[10px] font-bold"><i class="fa-solid fa-spinner text-[8px] mr-1"></i> ${t.in_task}</span>`;
+        } else {
+          statusBadge = `<span class="bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20 px-2 py-0.5 rounded-full text-[10px] font-bold">${t.offline}</span>`;
+        }
+
+        return `
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-slate-100 text-sm">${m.name}</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeColors[m.category]}">${m.category}</span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-700/60 pt-2">
+              <p class="flex justify-between">
+                <span class="text-slate-400">${t.available_hours}</span>
+                <span class="font-semibold text-slate-700 dark:text-slate-200">${m.available}</span>
+              </p>
+              <p class="flex justify-between">
+                <span class="text-slate-400">${t.th_task}:</span>
+                <span class="font-semibold text-blue-600 dark:text-blue-400">${m.task}</span>
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPeriodicTable() {
+      const tbody = document.getElementById('period-table-body');
+      const t = translations[currentLang];
+      const list = periodicTasks[activePeriod] || [];
+
+      tbody.innerHTML = list.map(item => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="p-3.5 font-bold text-slate-800 dark:text-slate-200">${item.employee}</td>
+          <td class="p-3.5 text-slate-600 dark:text-slate-300">${item.task}</td>
+          <td class="p-3.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeColors[item.category]}">${item.category}</span></td>
+          <td class="p-3.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'status_completed' ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'}">
+              ${t[item.status]}
+            </span>
+          </td>
+          <td class="p-3.5 text-slate-400">${item.date}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAchievements() {
+      const container = document.getElementById('achievements-container');
+      const t = translations[currentLang];
+
+      container.innerHTML = teamData.map(m => `
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+          <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700/60 pb-2">
+            <h3 class="font-bold text-slate-900 dark:text-slate-100 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-user-check text-blue-500"></i> ${m.name}
+            </h3>
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
+              ${t.efficiency} ${m.efficiency}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-lg text-center border border-slate-200/60 dark:border-slate-700/40">
+              <p class="text-slate-400 text-[11px]">${t.completed_tasks}</p>
+              <p class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-1">${m.completed}</p>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-lg text-center border border-slate-200/60 dark:border-slate-700/40">
+              <p class="text-slate-400 text-[11px]">${t.pending_tasks}</p>
+              <p class="text-lg font-bold text-amber-600 dark:text-amber-400 mt-1">${m.pending}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      renderTeamCards();
+      renderPeriodicTable();
+      renderAchievements();
+    }
+
+    // Initial Execute
+    render();
+  </script>
+</body>
+</html>
